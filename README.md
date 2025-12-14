@@ -1,8 +1,7 @@
 # T-FLIPFLOP
-
 AIM:
 
-To implement 4 Bit Ripple Counter using verilog and validating their functionality using their functional tables
+To implement T flipflop using verilog and validating their functionality using their functional tables
 
 SOFTWARE REQUIRED:
 
@@ -10,59 +9,57 @@ Quartus prime
 
 THEORY
 
-4 Bit Ripple Counter
+T Flip-Flop
 
-A binary ripple counter consists of a series connection of complementing flip-flops (T or JK type), with the output of each flip-flop connected to the Clock Pulse input of the next higher-order flip-flop. The flip-flop holding the least significant bit receives the incoming count pulses.
+T flip-flop is the simplified version of JK flip-flop. It is obtained by connecting the same input ‘T’ to both inputs of JK flip-flop. It operates with only positive clock transitions or negative clock transitions.
 
+This circuit has single input T and two outputs Qtt & Qtt’. The operation of T flip-flop is same as that of JK flip-flop. Here, we considered the inputs of JK flip-flop as J = T and K = T in order to utilize the modified JK flip-flop for 2 combinations of inputs. So, we eliminated the other two combinations of J & K, for which those two values are complement to each other in T flip-flop.
 
-In timing diagram Q0 is changing as soon as the negative edge of clock pulse is encountered, Q1 is changing when negative edge of Q0 is encountered(because Q0 is like clock pulse for second flip flop) and so on.
+Here, Qtt & Qt+1t+1 are present state & next state respectively. So, T flip-flop can be used for one of these two functions such as Hold, & Complement of present state based on the input conditions, when positive transition of clock signal is applied. The following table shows the characteristic table of T flip-flop. Inputs Present State Next State
+
+From the above characteristic table, we can directly write the next state equation as Q(t+1)=T′Q(t)+TQ(t)′ ⇒Q(t+1)=T⊕Q(t)
 
 Procedure
-1.Code Overview: Understand the Verilog module ripple_counter, which includes clock (clk) and reset (rst) inputs, and a 4-bit output count. The counter increments on each positive clock edge unless reset is asserted, resetting the count to 0.
+1.Define Module: Define a Verilog module for the T flip-flop with inputs (T, CLK) and outputs (Q, Q_bar).
 
-2.Simulation Preparation: Use a Verilog simulator (e.g., ModelSim) and write a testbench module to apply clock and reset signals while monitoring the counter output.
+2.Declare Inputs and Outputs: Declare input and output ports for the module.
 
-3.Testbench Implementation: Instantiate the ripple_counter module in the testbench, generate clock and reset signals, apply them to the counter module, and observe the count output.
+3.Implement Flip-Flop Logic: Write Verilog code to implement the T flip-flop logic based on its functional table. Use a synchronous always @(posedge CLK) block to trigger the flip-flop on the positive edge of the clock signal.
 
-4.Simulation Execution: Compile both the counter module and the testbench, simulate the design, and verify that the counter counts from 0 to 15 (binary 1111) and resets to 0 when the reset signal is activated.
+4.Simulate Using Testbench: Write a Verilog testbench to simulate the behavior of the T flip-flop under different input conditions.
 
-5.Verification and Debugging: Analyze timing diagrams to ensure proper counter behavior, debug any encountered issues during simulation, and make necessary modifications to the design for optimal functionality
+5.Apply Input Stimuli: In the testbench, apply various combinations of input stimuli (T, CLK) to cover all possible input states.
+
+6.Verify Output Behavior: Verify that the output behavior of the T flip-flop matches the expected behavior defined by its functional table.
+
+7.Check for Race Conditions: Ensure that there are no race conditions or undefined states in the design by analyzing the timing and sequence of input changes.
 
 PROGRAM
 
-/* Program for 4 Bit Ripple Counter and verify its truth table in quartus using Verilog programming. Developed by: MINHAJ AHAMED J RegisterNumber:25006694 */
+/* Program for flipflops and verify its truth table in quartus using Verilog programming. Developed by: MINHAJ AHAMED JRegisterNumber: 25006694 */
 
-module deexp12(
-    input clk,     // Clock input
-    input reset,   // Reset input (active high)
-    output [3:0] q // 4-bit output
+// T Flip-Flop (with async reset)
+module t_ff (
+    input  wire clk, rst, T,
+    output reg Q 	  
 );
-    // Internal signals for flip-flops
-    reg [3:0] q_int;
 
-    // Assign internal register to output
-    assign q = q_int;
-
-    always @(posedge clk or posedge reset) begin
-        if (reset) 
-            q_int[0] <= 1'b0; // Reset the first bit to 0
-        else 
-            q_int[0] <= ~q_int[0]; // Toggle the first bit on clock edge
+  initial begin
+     Q<=1'b0;
+	 end
+  
+  
+	 always @(posedge clk or posedge rst) begin
+	
+        if (rst)
+            Q <= 1'b0;       // Reset
+        else if (T)
+            Q <= ~Q;         // Toggle if T=1
+        else
+            Q <= Q;          // Hold if T=0
     end
-
-    // Generate the other flip-flops based on the output of the previous one
-    genvar i;
-    generate
-        for (i = 1; i < 4; i = i + 1) begin : ripple
-            always @(posedge q_int[i-1] or posedge reset) begin
-                if (reset) 
-                    q_int[i] <= 1'b0; // Reset the bit to 0
-                else 
-                    q_int[i] <= ~q_int[i]; // Toggle the bit on clock edge of previous stage
-            end
-        end
-    endgenerate
 endmodule
+
 RTL LOGIC FOR 4 Bit Ripple Counter:
 [rtl.pdf](https://github.com/user-attachments/files/24151284/rtl.pdf)
 
@@ -73,5 +70,7 @@ TIMING DIGRAMS FOR 4 Bit Ripple Counter:
 
 
 RESULTS
+Hence, T flipflop using verilog and validating their functionality using their functional tables is implemented.
 
-Thus the 4 Bit Ripple Counter has been implemented using Verilog successfully and validated their functionality using their truth table.
+
+
